@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Connect - Student Interaction Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">💬</span>
+                    <h1>Campus Connect</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="active nav-link" data-section="forum">Forum</a></li>
+                        <li><a href="#" class="nav-link" data-section="events">Events</a></li>
+                        <li><a href="#" class="nav-link" data-section="clubs">Clubs</a></li>
+                        <li><a href="#" class="nav-link" data-section="faculty">Faculty</a></li>
+                    </ul>
+                </nav>
+                <div class="user-actions">
+                    <div id="user-menu" style="display: none;">
+                        <div class="user-info">
+                            <div class="user-avatar" id="user-avatar">U</div>
+                            <div>
+                                <div class="user-name" id="user-name">User</div>
+                                <div class="user-role" id="user-role">student</div>
+                            </div>
+                        </div>
+                        <button class="btn btn-outline" id="logout-btn">Logout</button>
+                    </div>
+                    <div id="auth-buttons">
+                        <a href="/login" class="btn btn-outline">Login</a>
+                        <a href="/signup" class="btn btn-primary">Sign Up</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="forum-section content-section active" id="forum-section">
+                <div class="section-header">
+                    <h2>Latest Discussions</h2>
+                    <div class="filter-options">
+                        <select id="category-filter">
+                            <option value="all">All Categories</option>
+                            <option value="academic">Academic</option>
+                            <option value="clubs">Clubs & Events</option>
+                            <option value="faculty">Faculty Announcements</option>
+                            <option value="general">General Discussion</option>
+                        </select>
+                        <button class="btn btn-primary" id="create-post-btn">Create Post</button>
+                    </div>
+                </div>
+                <div class="posts-container" id="posts-container">
+                    <div class="loading">Loading posts...</div>
+                </div>
+            </div>
+
+            <div class="events-section content-section" id="events-section">
+                <div class="section-header">
+                    <h2>Upcoming Events</h2>
+                    <button class="btn btn-primary" id="create-event-btn">Create Event</button>
+                </div>
+                <div class="events-container" id="events-container">
+                    <div class="loading">Loading events...</div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="sidebar-card">
+                    <div class="card-header">Upcoming Events</div>
+                    <div class="card-content" id="sidebar-events">
+                        <div class="loading">Loading events...</div>
+                    </div>
+                </div>
+
+                <div class="sidebar-card">
+                    <div class="card-header">Forum Stats</div>
+                    <div class="card-content">
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-value" id="total-posts">0</div>
+                                <div class="stat-label">Total Posts</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="active-users">568</div>
+                                <div class="stat-label">Active Users</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">42</div>
+                                <div class="stat-label">Clubs</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="upcoming-events-count">0</div>
+                                <div class="stat-label">Upcoming Events</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-card">
+                    <div class="card-header">Faculty Corner</div>
+                    <div class="card-content">
+                        <p><strong>Dr. Smith:</strong> Office hours changed to Wednesdays 2-4 PM.</p>
+                        <p><strong>Prof. Johnson:</strong> Assignment 2 deadline extended to Friday.</p>
+                        <p><strong>Dean's Office:</strong> Scholarship applications now open.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Post Modal -->
+    <div class="modal" id="create-post-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create New Post</h3>
+                <button class="close-btn" id="close-post-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="post-form">
+                    <div class="form-group">
+                        <label for="post-title">Title</label>
+                        <input type="text" id="post-title" class="form-control" placeholder="Enter post title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="post-category">Category</label>
+                        <select id="post-category" class="form-control" required>
+                            <option value="academic">Academic</option>
+                            <option value="clubs">Clubs & Events</option>
+                            <option value="faculty">Faculty Announcements</option>
+                            <option value="general">General Discussion</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="post-content">Content</label>
+                        <textarea id="post-content" class="form-control" placeholder="What would you like to share?" required></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" id="cancel-post">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Post</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Event Modal -->
+    <div class="modal" id="create-event-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create New Event</h3>
+                <button class="close-btn" id="close-event-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="event-form">
+                    <div class="form-group">
+                        <label for="event-title">Event Title</label>
+                        <input type="text" id="event-title" class="form-control" placeholder="Enter event title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="event-description">Description</label>
+                        <textarea id="event-description" class="form-control" placeholder="Describe your event" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="event-date">Date & Time</label>
+                        <input type="datetime-local" id="event-date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="event-location">Location</label>
+                        <input type="text" id="event-location" class="form-control" placeholder="Enter event location" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" id="cancel-event">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Create Event</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>Campus Connect</h3>
+                    <p>Your centralized platform for student interaction, event awareness, and academic collaboration.</p>
+                </div>
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#" class="nav-link" data-section="forum">Forum</a></li>
+                        <li><a href="#" class="nav-link" data-section="events">Events Calendar</a></li>
+                        <li><a href="#" class="nav-link" data-section="clubs">Club Directory</a></li>
+                        <li><a href="#" class="nav-link" data-section="faculty">Faculty Resources</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Resources</h3>
+                    <ul>
+                        <li><a href="#">Academic Calendar</a></li>
+                        <li><a href="#">Campus Map</a></li>
+                        <li><a href="#">Student Handbook</a></li>
+                        <li><a href="#">IT Support</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Contact</h3>
+                    <ul>
+                        <li>Email: support@campusconnect.edu</li>
+                        <li>Phone: (555) 123-4567</li>
+                        <li>Office: Student Center, Room 205</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2023 Campus Connect. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
